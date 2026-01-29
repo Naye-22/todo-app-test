@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>To-Do App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg p-6">
+        <h1 class="text-2xl font-bold text-center mb-4 text-slate-800">
+            📝 To-Do App
+        </h1>
+
+        <!-- Input -->
+        <div class="flex gap-2 mb-4">
+            <input id="taskInput" type="text" placeholder="Escribe una tarea..."
+                class="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button onclick="addTask()"
+                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                +
+            </button>
+        </div>
+
+        <!-- Lista -->
+        <ul id="taskList" class="space-y-2"></ul>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById("taskInput");
+        const taskList = document.getElementById("taskList");
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            taskList.innerHTML = "";
+            tasks.forEach((task, index) => {
+                const li = document.createElement("li");
+                li.className = "flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg";
+
+                const left = document.createElement("div");
+                left.className = "flex items-center gap-2";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.completed;
+                checkbox.onchange = () => toggleTask(index);
+
+                const span = document.createElement("span");
+                span.textContent = task.text;
+                span.className = task.completed
+                    ? "line-through text-slate-400"
+                    : "text-slate-700";
+
+                left.appendChild(checkbox);
+                left.appendChild(span);
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "🗑️";
+                deleteBtn.onclick = () => deleteTask(index);
+                deleteBtn.className = "hover:scale-110 transition";
+
+                li.appendChild(left);
+                li.appendChild(deleteBtn);
+
+                taskList.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === "") return;
+
+            tasks.push({ text, completed: false });
+            taskInput.value = "";
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+
+        taskInput.addEventListener("keydown", e => {
+            if (e.key === "Enter") addTask();
+        });
+
+        renderTasks();
+    </script>
+</body>
+
+</html>
